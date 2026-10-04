@@ -19,6 +19,7 @@ const DeliveryDashboard = lazy(() => import('./pages/DeliveryDashboard.jsx'));
 const LoginPage = lazy(() => import('./pages/LoginPage.jsx').then(m => ({ default: m.LoginPage })));
 const MyDeliveriesPage = lazy(() => import('./pages/MyDeliveriesPage.jsx').then(m => ({ default: m.MyDeliveriesPage })));
 const EarningsPage = lazy(() => import('./pages/EarningsPage.jsx').then(m => ({ default: m.EarningsPage })));
+const RifaPage = lazy(() => import('./pages/RifaPage.jsx'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage.jsx').then(m => ({ default: m.ResetPasswordPage })));
 const RegisterPage = lazy(() => import('./pages/RegisterPage.jsx'));
 const DeliveryProfilePage = lazy(() => import('./pages/DeliveryProfilePage.jsx'));
@@ -117,6 +118,7 @@ function App() {
                 <Route path="dashboard" element={<DeliveryDashboard />} />
                 <Route path="entregas" element={<MyDeliveriesPage />} />
                 <Route path="ganhos" element={<EarningsPage />} />
+                <Route path="numeros" element={<RifaPage />} />
                 <Route path="meu-perfil" element={<DeliveryProfilePage />} />
                 {/* Clube Inksa unificado (absorveu a antiga Gamificação) */}
                 <Route path="clube" element={<GamificationPage />} />

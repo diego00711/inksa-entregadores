@@ -28,9 +28,14 @@ import {
   // defined" — tela branca em TODA tela logada, porque este layout envolve
   // todas. Icone novo na navegacao entra nesta lista NO MESMO COMMIT.
   Lightbulb,
+  // Campanha de números — entrou junto com o item do menu, seguindo a regra
+  // escrita logo acima.
+  Gift,
 } from 'lucide-react';
 import { useProfile } from '../../context/DeliveryProfileContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
+// ⚠️ Import na MESMA edição do uso — a mesma regra do bloco de ícones acima.
+import { useRifa } from '../../hooks/useRifa.js';
 import { haptics } from '../../lib/haptics.js';
 import authService from '../../services/authService.js';
 import { useNewOrderAlarm } from '../../hooks/useNewOrderAlarm.js';
@@ -81,12 +86,27 @@ const NAVIGATION = [
 // Tabs da barra inferior no mobile (somente os principais)
 const BOTTOM_TABS = NAVIGATION.filter((n) => n.primary);
 
+// O item da campanha NÃO entra no NAVIGATION acima porque depende de uma
+// resposta do servidor, e NAVIGATION é constante de módulo. Entra na gaveta
+// (primary: false): a barra de baixo é para o que o entregador usa na rua, e
+// uma campanha não disputa espaço com Início, Entregas e Ganhos.
+const ITEM_RIFA = {
+  name: 'Meus números', href: '/delivery/numeros', icon: Gift, primary: false,
+};
+
 export default function DeliveryPortalLayout() {
   const location = useLocation();
   const addToast = useToast();
   const { profile, loading, updateProfile } = useProfile();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [savingStatus, setSavingStatus] = useState(false);
+
+  // Campanha de números: o item só existe quando há campanha valendo, e quem
+  // decide é o servidor. Entra antes de "Meu Perfil", que fecha a lista.
+  const { ligada: rifaLigada } = useRifa();
+  const navegacao = rifaLigada
+    ? [...NAVIGATION.slice(0, -1), ITEM_RIFA, NAVIGATION[NAVIGATION.length - 1]]
+    : NAVIGATION;
 
   const fullName =
     `${profile?.first_name || ''} ${profile?.last_name || ''}`.trim() || 'Entregador';
@@ -378,7 +398,7 @@ export default function DeliveryPortalLayout() {
           ocultos aqui pra não duplicar o menu (barra de baixo = principais,
           drawer = só os extras). No desktop (sem barra inferior) mostra tudo. */}
       <nav className="flex-1 min-h-0 p-3 space-y-1 overflow-y-auto">
-        {NAVIGATION.map((item) => {
+        {navegacao.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.href);
           return (
