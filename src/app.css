@@ -874,3 +874,40 @@
 body.entrega-ativa .fab-suporte {
   display: none !important;
 }
+
+
+/* ─── .animate-fade-in-right — a entrada do aviso (toast) ───────────────
+ *
+ * ⚠ Esta classe estava escrita no `context/ToastContext.jsx` dos TRÊS apps
+ * (cliente, parceiro e entregador) e não existia em lugar nenhum: nem regra
+ * CSS, nem keyframes, nem plugin. Ou seja, TODO aviso de sucesso e de erro do
+ * sistema — o componente que o usuário mais vê — deveria deslizar da direita
+ * e sempre apareceu num estalo seco. Achado na varredura de 04/12/2026.
+ *
+ * Classe inventada não dá erro: o Tailwind só não gera nada. Mesmo parente do
+ * `scrollbar-hide` do app do cliente e do campo de admin que salva e não muda
+ * nada — some da vista porque nada falha. */
+@keyframes inksa-entra-da-direita {
+  from { opacity: 0; transform: translateX(1.25rem); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.animate-fade-in-right {
+  animation: inksa-entra-da-direita 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Quem pediu menos movimento no sistema recebe o aviso sem deslização — mas
+   recebe. Tirar a animação não pode tirar a mensagem. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-right { animation: none; }
+}
+
+
+/* ─── .scrollbar-none ───────────────────────────────────────
+ *
+ * ⚠ Mesmo caso do `.animate-fade-in-right` acima: estava escrita na tira de
+ * abas do MyDeliveriesPage e não existia. A barra cinza do sistema continuava
+ * cortando a tira embaixo das abas. A tira segue rolável com o dedo. */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar { display: none; }
