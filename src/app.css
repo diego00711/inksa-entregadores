@@ -69,106 +69,125 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* ╔══════════════════════════════════════════════════════════════════════════
+   ⚠️ OS VALORES AQUI SÃO CANAIS HSL CRUS, SEM `hsl(...)` EM VOLTA.
+
+   O `tailwind.config.cjs` monta a cor como `hsl(var(--primary))`. Escrever
+   `--primary: oklch(...)` produz `hsl(oklch(...))`, que é CSS inválido: o
+   navegador descarta a declaração inteira, sem erro e sem aviso.
+
+   Foi o que esteve no ar até 03/12/2026 — os 62 tokens eram oklch, ou seja
+   `bg-primary` computava `rgba(0,0,0,0)` (transparente) e `text-muted-
+   foreground` computava preto. Na tela de login os campos apareciam com borda
+   PRETA em vez de cinza, e o cartão não tinha superfície própria.
+
+   Ninguém percebeu porque quase tudo no app é `orange-500` escrito à mão, que
+   não passa por token nenhum. A classe quebrada simplesmente não pintava.
+
+   Regra: se o config embrulha em `hsl()`, aqui vai `25 95% 53%`.
+   Nunca `oklch(...)`, nunca `#f97316`, nunca `hsl(25 95% 53%)`.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 /* --- BLOCO :root (TEMA CLARO) - CORES AJUSTADAS PARA FUNDO BRANCO --- */
 :root {
   --radius: 0.625rem;
   
   /* Fundo principal: BRANCO PURO */
-  --background: oklch(1 0 0); /* Branco puro */
-  --foreground: oklch(0.145 0 0); /* Texto principal (preto) */
+  --background: 0 0% 100%; /* Branco puro */
+  --foreground: 0 0% 3.9%; /* Texto principal (preto) */
 
   /* Cartões: Branco puro */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 3.9%;
 
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 3.9%;
 
   /* Cor Primária: o laranja da sua marca (mantido) */
-  --primary: oklch(0.7 0.16 45); 
-  --primary-foreground: oklch(1 0 0); 
+  --primary: 25 95% 53%; 
+  --primary-foreground: 0 0% 100%; 
 
   /* Cor Secundária: um cinzento claro */
-  --secondary: oklch(0.94 0.01 240);
-  --secondary-foreground: oklch(0.205 0 0);
+  --secondary: 205 30% 92.2%;
+  --secondary-foreground: 0 0% 9%;
 
-  --muted: oklch(0.94 0.01 240);
-  --muted-foreground: oklch(0.5 0.01 240);
+  --muted: 205 30% 92.2%;
+  --muted-foreground: 204 5.1% 38.8%;
 
-  --accent: oklch(0.94 0.01 240);
-  --accent-foreground: oklch(0.205 0 0);
+  --accent: 205 30% 92.2%;
+  --accent-foreground: 0 0% 9%;
 
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: 357 100% 45.3%;
 
   /* Borda: um cinzento visível */
-  --border: oklch(0.9 0.01 240);
-  --input: oklch(0.9 0.01 240);
-  --ring: oklch(0.7 0.16 45); 
+  --border: 205 18.2% 87.1%;
+  --input: 205 18.2% 87.1%;
+  --ring: 25 95% 53%; 
 
   /* Cores dos gráficos (mantidas) */
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  --chart-1: 18 100% 48%;
+  --chart-2: 175 100% 29.4%;
+  --chart-3: 196 72.4% 22.7%;
+  --chart-4: 44 100% 50%;
+  --chart-5: 36 100% 49.8%;
 
   /* --- CORES DA SIDEBAR DO ENTREGADOR (TEMA CLARO - AZUL) - MANTIDAS --- */
-  --sidebar: oklch(0.2 0.05 260); /* Um azul escuro e sóbrio */
-  --sidebar-foreground: oklch(0.98 0 0); /* Texto quase branco */
-  --sidebar-primary: oklch(0.98 0 0); /* Fundo do item ativo (quase branco) */
-  --sidebar-primary-foreground: oklch(0.145 0 0); /* Texto do item ativo (preto) */
-  --sidebar-accent: oklch(0.3 0.06 260); /* Azul um pouco mais claro para acentos (hover) */
-  --sidebar-accent-foreground: oklch(0.98 0 0); /* Texto dos acentos */
-  --sidebar-border: oklch(0.25 0.05 260); /* Borda da sidebar */
-  --sidebar-ring: oklch(0.4 0.08 260); /* Anel de foco */
+  --sidebar: 218 69.2% 10.2%; /* Um azul escuro e sóbrio */
+  --sidebar-foreground: 0 0% 97.3%; /* Texto quase branco */
+  --sidebar-primary: 0 0% 97.3%; /* Fundo do item ativo (quase branco) */
+  --sidebar-primary-foreground: 0 0% 3.9%; /* Texto do item ativo (preto) */
+  --sidebar-accent: 217 47.6% 20.2%; /* Azul um pouco mais claro para acentos (hover) */
+  --sidebar-accent-foreground: 0 0% 97.3%; /* Texto dos acentos */
+  --sidebar-border: 218 50% 14.9%; /* Borda da sidebar */
+  --sidebar-ring: 218 43.8% 31.4%; /* Anel de foco */
 }
 /* --- FIM DO BLOCO :root CORRIGIDO --- */
 
 /* VERSÃO ATUALIZADA DO TEMA ESCURO (FUNDO BRANCO) */
 .dark {
   /* --- CORRIGIDO: Fundo principal para BRANCO PURO --- */
-  --background: oklch(1 0 0); /* Branco puro */
-  --foreground: oklch(0.145 0 0); /* Texto principal (preto), para contrastar com o fundo branco */
+  --background: 0 0% 100%; /* Branco puro */
+  --foreground: 0 0% 3.9%; /* Texto principal (preto), para contrastar com o fundo branco */
 
   /* Cartões: Também branco puro para consistência */
-  --card: oklch(1 0 0); 
-  --card-foreground: oklch(0.145 0 0); 
+  --card: 0 0% 100%; 
+  --card-foreground: 0 0% 3.9%; 
   
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 3.9%;
 
   /* Cor Primária: o laranja da sua marca (mantido) */
-  --primary: oklch(0.6 0.15 45); 
-  --primary-foreground: oklch(0.1 0 0); 
+  --primary: 25 95% 53%; 
+  --primary-foreground: 0 0% 100%; 
 
   /* Cores Secundárias: ajustadas para contrastar com o fundo branco */
-  --secondary: oklch(0.94 0.01 240); /* Um cinza claro */
-  --secondary-foreground: oklch(0.2 0 0); /* Texto cinza escuro */
-  --muted: oklch(0.94 0.01 240);
-  --muted-foreground: oklch(0.5 0.01 240);
-  --accent: oklch(0.94 0.01 240);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325); /* Vermelho */
-  --border: oklch(0.9 0.01 240); /* Borda cinza visível no branco */
-  --input: oklch(0.9 0.01 240); /* Input backgrounds */
-  --ring: oklch(0.6 0.15 45); 
+  --secondary: 205 30% 92.2%; /* Um cinza claro */
+  --secondary-foreground: 0 0% 8.6%; /* Texto cinza escuro */
+  --muted: 205 30% 92.2%;
+  --muted-foreground: 204 5.1% 38.8%;
+  --accent: 205 30% 92.2%;
+  --accent-foreground: 0 0% 9%;
+  --destructive: 357 100% 45.3%; /* Vermelho */
+  --border: 205 18.2% 87.1%; /* Borda cinza visível no branco */
+  --input: 205 18.2% 87.1%; /* Input backgrounds */
+  --ring: 21 67.8% 46.3%; 
 
   /* Cores dos gráficos (mantidas) */
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
+  --chart-1: 225 84% 49%;
+  --chart-2: 160 100% 36.9%;
+  --chart-3: 36 100% 49.8%;
+  --chart-4: 273 100% 63.7%;
+  --chart-5: 345 100% 56.3%;
 
   /* Cores da sidebar (mantidas do ajuste anterior que você gostou) */
-  --sidebar: oklch(0.15 0.03 260); 
-  --sidebar-foreground: oklch(0.98 0 0);
-  --sidebar-primary: oklch(0.98 0 0);
-  --sidebar-primary-foreground: oklch(0.145 0 0);
-  --sidebar-accent: oklch(0.25 0.04 260); 
-  --sidebar-accent-foreground: oklch(0.98 0 0);
-  --sidebar-border: oklch(0.2 0.03 260);
-  --sidebar-ring: oklch(0.3 0.06 260);
+  --sidebar: 221 65.5% 5.7%; 
+  --sidebar-foreground: 0 0% 97.3%;
+  --sidebar-primary: 0 0% 97.3%;
+  --sidebar-primary-foreground: 0 0% 3.9%;
+  --sidebar-accent: 217 41.3% 14.7%; 
+  --sidebar-accent-foreground: 0 0% 97.3%;
+  --sidebar-border: 218 44% 9.8%;
+  --sidebar-ring: 217 47.6% 20.2%;
 }
 
 
