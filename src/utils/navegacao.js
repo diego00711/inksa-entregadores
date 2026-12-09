@@ -104,16 +104,62 @@ function temNumeroDeCasa(endereco) {
  * O conserto de verdade, que dispensa as três, continua pendente: o parceiro e
  * o cliente MARCAREM O PONTO no mapa.
  */
+// COMPLEMENTO: o que ajuda a achar a PORTA e atrapalha a achar a RUA.
+const COMPLEMENTO = /^(casa|sobrado|fundos|ap|apto?\.?\s*\d*|apartamento\s*\d*|bloco\s*\w*|loja\s*\d*|sala\s*\d*|qd\s*\w*|lote\s*\w*)$/i;
+
+/**
+ * O endereço, arrumado para a BUSCA DO MAPA (não para o entregador ler).
+ *
+ * ⚠️ POR QUE EXISTE, em uma frase: a perna da LOJA abria o Waze e a do CLIENTE
+ * não, e as duas vão por texto — a diferença estava só na string.
+ *
+ * O endereço da loja o app monta aqui mesmo (`enderecoDaLoja`): rua, número,
+ * bairro, cidade. O do cliente vem PRONTO do banco e traz o complemento
+ * enfiado no meio:
+ *
+ *     Rua Exemplo da Silva, 97 - Casa - Brusque - Lages - SC
+ *
+ * Duas coisas quebram a busca aí. O "Casa" cai exatamente onde um buscador
+ * espera a localidade. E o BAIRRO, pior: "Brusque" é bairro de Lages e também
+ * é CIDADE de SC, a 200 km. "Guarujá", outro bairro de Lages, é cidade de SP.
+ * O Waze recebe dois nomes de cidade na mesma linha e escolhe o errado — ou
+ * não resolve nada. Medido nos endereços reais dos pedidos (09/12/2026).
+ *
+ * O endereço acima é ILUSTRATIVO: endereço de cliente não entra em código.
+ *
+ * A saída é rua + número + cidade + estado, que é justamente o formato da
+ * perna da loja, a que funciona.
+ *
+ * ⚠️ MEXE SÓ EM ENDEREÇO DE 4+ PEDAÇOS. O da loja tem 3 e já funciona: passa
+ * intacto, inclusive o separador. Conserto que reescreve o que não está
+ * quebrado troca um bug conhecido por um desconhecido.
+ *
+ * NÃO altera o endereço que aparece na TELA: "Casa", "Apto 302" são o que o
+ * entregador usa pra achar a porta depois que o mapa já o deixou na rua certa.
+ */
+export function enderecoParaBusca(endereco) {
+  const t = String(endereco || '').trim();
+  if (!t) return '';
+  const partes = t.split(' - ').map((s) => s.trim()).filter(Boolean);
+  if (partes.length < 4) return t;
+  // i === 0 nunca sai: é a rua, e rua pode se chamar "Casa Branca".
+  const limpo = partes.filter((s, i) => i === 0 || !COMPLEMENTO.test(s));
+  const n = limpo.length;
+  if (n < 3) return limpo.join(', ');
+  return [limpo[0], limpo[n - 2], limpo[n - 1]].join(', ');
+}
+
 export function abrirWaze(lat, lng, endereco, opcoes = {}) {
   if (opcoes.coordPrecisa && temCoord(lat, lng)) {
     return abrirFora(`https://waze.com/ul?ll=${Number(lat)},${Number(lng)}&navigate=yes`);
   }
   const porTexto = temNumeroDeCasa(endereco);
+  const busca = enderecoParaBusca(endereco);
   return abrirFora(porTexto
-    ? `https://waze.com/ul?q=${encodeURIComponent(endereco)}&navigate=yes`
+    ? `https://waze.com/ul?q=${encodeURIComponent(busca)}&navigate=yes`
     : temCoord(lat, lng)
       ? `https://waze.com/ul?ll=${Number(lat)},${Number(lng)}&navigate=yes`
-      : `https://waze.com/ul?q=${encodeURIComponent(endereco || '')}&navigate=yes`);
+      : `https://waze.com/ul?q=${encodeURIComponent(busca || '')}&navigate=yes`);
 }
 
 export function abrirMaps(lat, lng, endereco, opcoes = {}) {
@@ -122,11 +168,12 @@ export function abrirMaps(lat, lng, endereco, opcoes = {}) {
     return abrirFora(`https://www.google.com/maps/dir/?api=1&destination=${Number(lat)},${Number(lng)}`);
   }
   const porTexto = temNumeroDeCasa(endereco);
+  const busca = enderecoParaBusca(endereco);
   const destino = porTexto
-    ? encodeURIComponent(endereco)
+    ? encodeURIComponent(busca)
     : temCoord(lat, lng)
       ? `${Number(lat)},${Number(lng)}`
-      : encodeURIComponent(endereco || '');
+      : encodeURIComponent(busca || '');
   return abrirFora(`https://www.google.com/maps/dir/?api=1&destination=${destino}&travelmode=driving`);
 }
 
