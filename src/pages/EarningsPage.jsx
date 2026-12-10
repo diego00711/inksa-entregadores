@@ -27,6 +27,22 @@ const EARNINGS_CACHE_KEY = 'delivery:ganhos';
 
 // Traduz e estiliza o status do pedido (mesmo padrão do DeliveryCard)
 
+// O que o entregador REALMENTE recebe pela corrida.
+//
+// Antes esta tela mostrava `delivery_fee` — o frete cobrado do cliente — sob o
+// rotulo "Sua corrida". Desde 10/12/2026 o repasse e frete + TAXA DE COLETA (a
+// ida ate a loja, bancada pela plataforma), entao o frete ficou MENOR que o
+// ganho: a tela mentiria pra menos, e nao bateria com o total somado pelo
+// backend, que ja usa valor_repassado_entregador.
+//
+// Fallback no frete para pedidos antigos, cujo campo nasceu NULL. Mesma regra
+// do DeliveryCard e do backend (delivery_stats_earnings.py).
+function ganhoDaCorrida(d) {
+  const liquido = parseFloat(d?.valor_repassado_entregador);
+  if (isFinite(liquido) && liquido > 0) return liquido;
+  return parseFloat(d?.delivery_fee || 0) || 0;
+}
+
 const StatusBadge = ({ status }) => (
     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${classeDeStatus(status, CLASSES_GANHOS)}`}>
         {rotuloDeStatus(status)}
@@ -248,7 +264,7 @@ export function EarningsPage() {
                                     <div>
                                         <p className="text-[11px] text-gray-500 uppercase tracking-wide">Sua corrida</p>
                                         <p className="text-lg font-bold text-green-700">
-                                            {brl(parseFloat(delivery.delivery_fee || 0))}
+                                            {brl(ganhoDaCorrida(delivery))}
                                         </p>
                                     </div>
                                     <div className="text-right">
@@ -305,7 +321,7 @@ export function EarningsPage() {
                                                     "R$ 6,90" na mesma tela. Aparece de sm pra cima:
                                                     tablet, celular deitado e a versão web. */}
                                                 <td className="px-5 py-4 border-b border-gray-200 bg-white text-sm text-right tabular-nums">
-                                                    {brl(parseFloat(delivery.delivery_fee || 0))}
+                                                    {brl(ganhoDaCorrida(delivery))}
                                                 </td>
                                                 <td className="px-5 py-4 border-b border-gray-200 bg-white text-sm text-right tabular-nums">
                                                     {brl(parseFloat(delivery.total_amount || 0))}
