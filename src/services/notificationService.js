@@ -33,6 +33,43 @@ export function ehAppNativo() {
 }
 
 /**
+ * De ONDE este token veio — 'android' | 'ios' | 'web-mobile' | 'web-desktop'.
+ *
+ * POR QUE O BANCO PRECISA DISSO (14/12/2026)
+ * O aviso de pedido novo só toca em dois dos três casos:
+ *   web-desktop ...... toca, o navegador fica na tela
+ *   android / ios .... toca, o canal `inksa_urgente` existe dentro do app
+ *   web-mobile ....... NÃO TOCA. O Android mata o navegador em segundo plano
+ *                      e o canal de alerta não existe fora do APK.
+ *
+ * Medido sobre os pedidos desde 01/10: lojas de PC perderam 1 pedido em 14;
+ * lojas de celular, 3 em 8. Sem este campo não havia como LISTAR quem está em
+ * web-mobile — os tokens de web e de APK têm o mesmo tamanho.
+ *
+ * ⚠️ Não usa `await import('@capacitor/core')`: no app do Entregador esse
+ * import dinâmico já ficou pendurado sem nunca resolver. Aqui tudo é síncrono
+ * e dentro de try, porque isto NUNCA pode impedir o token de ser gravado.
+ */
+export function plataformaDoToken() {
+  try {
+    if (Capacitor.isNativePlatform()) {
+      const p = String(Capacitor.getPlatform?.() || '').toLowerCase();
+      return (p === 'ios') ? 'ios' : 'android';
+    }
+  } catch { /* segue pro caminho web */ }
+  try {
+    const ua = String(navigator.userAgent || '');
+    // `Mobile` no UA pega Android e iPhone; o iPad moderno se diz Macintosh,
+    // e por isso o toque entra junto na conta.
+    const movel = /Android|iPhone|iPad|iPod|Mobile/i.test(ua)
+      || ((navigator.maxTouchPoints || 0) > 1 && /Mac/i.test(ua));
+    return movel ? 'web-mobile' : 'web-desktop';
+  } catch {
+    return 'web-desktop';
+  }
+}
+
+/**
  * Token FCM pelo caminho NATIVO (@capacitor/push-notifications).
  *
  * Sem chave VAPID e sem service worker: o token vem do FCM do Android, e o
@@ -269,7 +306,8 @@ export async function saveFcmToken(token, apiBaseUrl, authHeaders) {
     const r = await fetch(`${apiBaseUrl}/api/profile/fcm-token`, {
       method: 'PATCH',
       headers: { ...authHeaders, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fcm_token: token, user_type: 'delivery' }),
+      body: JSON.stringify({ fcm_token: token, user_type: 'delivery',
+                             platform: plataformaDoToken() }),
     });
 
     let corpo = null;
