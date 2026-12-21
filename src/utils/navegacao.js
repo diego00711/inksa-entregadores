@@ -162,19 +162,38 @@ export function abrirWaze(lat, lng, endereco, opcoes = {}) {
       : `https://waze.com/ul?q=${encodeURIComponent(busca || '')}&navigate=yes`);
 }
 
-export function abrirMaps(lat, lng, endereco, opcoes = {}) {
-  // Mesma precedência do abrirWaze — ver o comentário lá.
-  if (opcoes.coordPrecisa && temCoord(lat, lng)) {
-    return abrirFora(`https://www.google.com/maps/dir/?api=1&destination=${Number(lat)},${Number(lng)}`);
+/**
+ * O SEGUNDO CAMINHO: SEMPRE PELA COORDENADA. É de propósito, e é o plano B.
+ *
+ * ⚠️ 21/12/2026 — ANTES ESTE BOTÃO ERA REDUNDANTE. Ele seguia a mesma regra do
+ * `abrirWaze` (`coordPrecisa` + `temNumeroDeCasa`), então os dois botões da tela
+ * mandavam o entregador pro MESMO lugar. Quando o texto errava, erravam juntos,
+ * e o entregador não tinha a que recorrer.
+ *
+ * O caso que provou: pedido #1047 (18/12/2026). O Diego entregou e o Waze o
+ * levou errado. Medido no OSM depois:
+ *   - a rua tem 189 m, e a coordenada do pedido estava a 4 m dela
+ *   - a via não tem `addr:housenumber` nenhum — o número no texto não ajuda
+ *   - o pior caso da coordenada seria 94 m de caminhada
+ * Ou seja, a regra jogou fora um ponto quase perfeito para mandar um texto que
+ * o buscador não resolve. Acontece sempre que a rua é curta e sem numeração na
+ * base, e o app não tem como saber disso de antemão.
+ *
+ * Por isso a divisão agora é explícita, em vez de um terceiro botão num app que
+ * o Diego já achou confuso:
+ *   - `abrirWaze`  → texto quando há número (pode achar a PORTA)
+ *   - `abrirMaps`  → o PONTO, sempre que existir coordenada
+ *
+ * `opcoes` continua na assinatura só pra casar com `abrirWaze` (quem chama usa
+ * a mesma função `ir(fn)`); aqui não há o que decidir — coordenada ganha sempre.
+ */
+export function abrirMaps(lat, lng, endereco, opcoes = {}) { // eslint-disable-line no-unused-vars
+  if (temCoord(lat, lng)) {
+    return abrirFora(`https://www.google.com/maps/dir/?api=1&destination=${Number(lat)},${Number(lng)}&travelmode=driving`);
   }
-  const porTexto = temNumeroDeCasa(endereco);
+  // Sem coordenada não há plano B possível: resta o texto, igual ao Waze.
   const busca = enderecoParaBusca(endereco);
-  const destino = porTexto
-    ? encodeURIComponent(busca)
-    : temCoord(lat, lng)
-      ? `${Number(lat)},${Number(lng)}`
-      : encodeURIComponent(busca || '');
-  return abrirFora(`https://www.google.com/maps/dir/?api=1&destination=${destino}&travelmode=driving`);
+  return abrirFora(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(busca || '')}&travelmode=driving`);
 }
 
 /**
@@ -272,6 +291,23 @@ export function destinoDaCorrida(pedido) {
 export function destinoTemCoordenada(pedido) {
   const d = destinoDaCorrida(pedido);
   return temCoord(d.lat, d.lng);
+}
+
+/**
+ * O Waze vai receber TEXTO neste pedido? Espelha a decisão de `abrirWaze`.
+ *
+ * Serve pra TELA, não pra navegar: é o caso em que o buscador do Waze pode
+ * errar (rua curta, rua sem numeração na base, grafia diferente), e em que
+ * existe plano B — o botão do PONTO, que vai pela coordenada.
+ *
+ * ⚠️ Se mudar a precedência em `abrirWaze`, mude aqui junto. Duas cópias da
+ * mesma decisão é dívida conhecida; a alternativa era `abrirWaze` devolver o
+ * modo escolhido, e aí a tela dependeria de ter chamado a navegação antes.
+ */
+export function destinoVaiPorTexto(pedido) {
+  const d = destinoDaCorrida(pedido);
+  if (d.coordPrecisa && temCoord(d.lat, d.lng)) return false;
+  return temNumeroDeCasa(d.endereco);
 }
 
 /**

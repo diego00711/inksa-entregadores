@@ -1072,7 +1072,7 @@ export function MyDeliveriesPage() {
       {pendingPickupId && (
         <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full sm:max-w-sm p-6 mx-0 sm:mx-4" style={{ paddingBottom: '1.5rem' }}>
-            <h3 className="text-lg font-bold text-gray-800 mb-1">Código de Retirada</h3>
+            <h3 className="text-lg font-bold text-gray-800 mb-1">Código do RESTAURANTE</h3>
             <p className="text-sm text-gray-500 mb-4">
               Peça o código ao parceiro — ele aparece na tela do pedido, no app dele.
             </p>
@@ -1111,13 +1111,13 @@ export function MyDeliveriesPage() {
       {pendingFinishId && (
         <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full sm:max-w-sm p-6 mx-0 sm:mx-4" style={{ paddingBottom: '1.5rem' }}>
-            <h3 className="text-lg font-bold text-gray-800 mb-1">Código de Entrega</h3>
+            <h3 className="text-lg font-bold text-gray-800 mb-1">Código do CLIENTE</h3>
             <p className="text-sm text-gray-500 mb-4">Peça o código do pedido ao cliente para confirmar a entrega.</p>
             <input
               type="text"
               value={finishCode}
               onChange={e => setFinishCode(limparCodigo(e.target.value))}
-              placeholder="Ex: 4803"
+              placeholder="Ex: 7215"
               maxLength={6}
               inputMode="numeric"
               pattern="[0-9]*"

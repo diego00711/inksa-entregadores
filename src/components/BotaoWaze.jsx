@@ -1,7 +1,7 @@
 // src/components/BotaoWaze.jsx
 import React from 'react';
-import { Navigation } from 'lucide-react';
-import { abrirWaze, abrirMaps, destinoDaCorrida, destinoTemCoordenada, pedirAtalhoDeVolta } from '../utils/navegacao';
+import { Navigation, MapPin } from 'lucide-react';
+import { abrirWaze, abrirMaps, destinoDaCorrida, destinoTemCoordenada, destinoVaiPorTexto, pedirAtalhoDeVolta } from '../utils/navegacao';
 
 /**
  * O botão de navegar da corrida. Grande, e sabendo pra onde ir sozinho.
@@ -20,6 +20,8 @@ import { abrirWaze, abrirMaps, destinoDaCorrida, destinoTemCoordenada, pedirAtal
 export function BotaoWaze({ pedido, className = '', compacto = false }) {
   const destino = destinoDaCorrida(pedido);
   const semCoord = !destinoTemCoordenada(pedido);
+  // Waze indo por texto E existe coordenada = há plano B, e vale dizer qual é.
+  const podeErrarComPlanoB = destinoVaiPorTexto(pedido) && !semCoord;
 
   const ir = (fn) => (e) => {
     e.stopPropagation();
@@ -40,12 +42,18 @@ export function BotaoWaze({ pedido, className = '', compacto = false }) {
           <Navigation className="h-5 w-5" />
           {compacto ? 'Waze' : destino.rotulo}
         </button>
+        {/* O PLANO B, e agora ele é de verdade.
+            Rotulado pelo que RESOLVE ("Ponto"), não pelo app que abre: o
+            entregador que se perdeu procura o ponto no mapa, não a marca do
+            Google. Até 21/12/2026 dizia "Maps" e seguia a MESMA regra do Waze,
+            então os dois botões erravam juntos — ver abrirMaps em navegacao.js. */}
         <button
           onClick={ir(abrirMaps)}
-          title="Abrir no Google Maps"
-          className="flex items-center justify-center bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold rounded-lg min-h-[48px] px-4 shadow-sm"
+          title="Ir pelo ponto exato no mapa (Google Maps), ignorando o endereço escrito"
+          className="flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold rounded-lg min-h-[48px] px-4 shadow-sm"
         >
-          Maps
+          <MapPin className="h-4 w-4" />
+          Ponto
         </button>
       </div>
       {semCoord && (
@@ -54,6 +62,15 @@ export function BotaoWaze({ pedido, className = '', compacto = false }) {
         // feio em algumas — o entregador merece saber em qual caso está.
         <p className="text-[11px] text-amber-700 leading-tight">
           Sem localização exata — o Waze vai buscar pelo endereço. Confira ao chegar.
+        </p>
+      )}
+      {podeErrarComPlanoB && (
+        // Dito ANTES de errar, não depois. Quando o Waze vai pelo endereço
+        // escrito, ele pode largar o entregador no trecho errado — e aí a saída
+        // é o outro botão. Sem esta linha, "Ponto" é só mais um botão; com ela,
+        // é a resposta pra uma situação que ele reconhece quando acontece.
+        <p className="text-[11px] text-gray-500 leading-tight">
+          Se o Waze te levar pro lugar errado, toque em <span className="font-semibold">Ponto</span>.
         </p>
       )}
     </div>
