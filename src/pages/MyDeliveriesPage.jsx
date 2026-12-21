@@ -487,47 +487,43 @@ export function MyDeliveriesPage() {
       <div className={activeDelivery?.id ? 'hidden lg:block' : ''}>
         <Header />
       </div>
-      <main className="flex-1 p-4 md:p-6">
+      {/* ⚠️ NÃO VOLTE A ESCREVER <main> AQUI — ERA UM <main> DENTRO DE OUTRO.
+          O DeliveryPortalLayout já declara o <main> da página. Este segundo,
+          aninhado nele, era inválido (só pode haver um) e, pior, o app.css tem
+          uma regra GLOBAL de elemento:
+              main { overflow-y: auto; max-height: calc(100dvh - 60px); ... }
+          escrita supondo um <main> só. Ela pegava os dois: o de dentro ficava
+          com 752px DENTRO de um pai de 748px e ganhava rolagem própria.
+          Resultado medido em 21/12/2026: o de fora nunca rolava (scrollTop 0,
+          com 245px de sobra) porque o de dentro comia o gesto. Na rua isso é o
+          swipe que às vezes move a lista e às vezes não move nada.
+          Como <div>, a regra global não o alcança e quem rola volta a ser um só.
+          O `pt-1rem` que a regra dava vinha de brinde; o `p-4` aqui já dá os
+          mesmos 16px. */}
+      <div className="flex-1 p-4 md:p-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 h-full">
           {/* ENTREGA ATIVA — o mapa é o FUNDO, a informação flutua por cima.
               Antes era um mapa de 240px dentro de um card, com os dados embaixo:
               o entregador tinha que escolher entre ver onde está e ver o que
               fazer. Agora o trajeto ocupa a tela e o painel desliza por cima. */}
-          <Card className={`shadow-sm overflow-hidden ${
-            activeDelivery?.id
-              // Sangra ate a borda no celular: margem em volta de um mapa que
-              // deveria ser fundo denuncia que ele e um card, nao a tela.
-              //
-              // `sangria-total` mora no App.css e NAO e um atalho de estilo: e
-              // o unico jeito que funciona aqui. O `-mx-4` que estava neste
-              // lugar era anulado por um `.-mx-4 { margin-left: 0 !important }`
-              // do proprio App.css, entao a moldura de 20px continuava. Se um
-              // dia isso voltar a aparecer, o culpado esta la, nao aqui.
-              // `lg:` e nao `md:` de proposito: o corte do App.css e 1023px e o
-              // grid vira duas colunas em `lg`. Com `md:` (768px) as tres
-              // coisas discordavam entre 768 e 1023 — o card voltava a ter
-              // borda arredondada numa tela onde ainda ocupa a largura toda.
-              ? 'sangria-total lg:mx-0 lg:mt-0 lg:w-auto lg:rounded-lg lg:border lg:py-6'
-              : ''
-          }`}>
-            {!activeDelivery?.id ? (
-              <>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg font-bold flex items-center">
-                    <MapPin className="w-5 h-5 mr-2" /> Mapa de Entregas
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <div style={{ height: '280px' }} className="flex items-center justify-center bg-gray-50">
-                    <div className="text-center px-4">
-                      <MapPin className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                      <p className="text-gray-600 font-medium mb-1">Nenhuma entrega ativa no momento</p>
-                      <p className="text-sm text-gray-400">O mapa aparece quando você tiver uma entrega em andamento</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </>
-            ) : (
+          {/* ⚠️ 21/12/2026 — SEM ENTREGA ATIVA, O MAPA NÃO EXISTE.
+              Antes este card ficava no lugar com **400px de 812 (49% da tela,
+              medido a 375x812)** só pra dizer "Nenhuma entrega ativa no
+              momento" — e empurrava "Pedidos Disponíveis" pra y=618 e as abas
+              pra y=666, as duas abaixo da dobra.
+              Ou seja: na tela que o entregador abre PRA ACHAR TRABALHO, metade
+              era um aviso de que não tem trabalho e o trabalho ficava escondido.
+              A frase ainda não ensinava nada — ele já sabe que não tem entrega,
+              é exatamente por isso que está abrindo a lista.
+              Agora, sem entrega, a lista de pedidos é a primeira coisa da tela.
+
+              ⚠️ `sangria-total` mora no App.css e NÃO é atalho de estilo: o
+              `-mx-4` que já esteve aqui era anulado por um
+              `.-mx-4 { margin-left: 0 !important }` do próprio App.css. Se a
+              moldura de 20px voltar a aparecer no mapa, o culpado está lá.
+              `lg:` e não `md:` de propósito: o corte do App.css é 1023px. */}
+          {activeDelivery?.id && (
+          <Card className="shadow-sm overflow-hidden sangria-total lg:mx-0 lg:mt-0 lg:w-auto lg:rounded-lg lg:border lg:py-6">
               <CardContent className="p-0">
                 {/* A ALTURA MORA AQUI, não no filho.
                     Antes o container tinha altura automática vinda do mapa e
@@ -929,52 +925,75 @@ export function MyDeliveriesPage() {
                   </div>
                 </div>
               </CardContent>
-            )}
           </Card>
+          )}
 
-          {/* LISTA DE ENTREGAS */}
-          <Card className="shadow-sm">
+          {/* LISTA DE ENTREGAS
+              `lg:col-span-2` quando não há mapa: o grid tem duas colunas e,
+              sem o card do mapa, a lista sozinha deixaria metade do desktop
+              vazia. No celular o grid já é de uma coluna, então não muda nada. */}
+          <Card className={`shadow-sm ${activeDelivery?.id ? '' : 'lg:col-span-2'}`}>
             <CardHeader>
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <CardTitle className="text-lg font-bold">
                   {activeFilter === 'available' ? 'Pedidos Disponíveis' : 'Histórico de Entregas'}
                 </CardTitle>
-                {/* ⚠️ QUEBRA EM DUAS LINHAS NO CELULAR, não rolagem lateral.
-                    As quatro abas precisam de 418px e o cartão tem 312px numa
-                    tela de 360px — sobrava "Em Andamento" cortada e "Concluídas"
-                    invisível, sem nada indicando que dava pra arrastar. O
-                    `overflow-x-auto` continua como rede pra tela ainda menor.
-
-                    Antes isto quebrava sozinho, por causa de um
-                    `.flex { flex-wrap: wrap !important }` global no app.css que
-                    saiu em 09/09. A intenção era esta o tempo todo — agora está
-                    escrita aqui, onde quem lê o componente enxerga. */}
-                <div className="flex flex-wrap sm:flex-nowrap gap-1 bg-gray-100 p-1 rounded-lg overflow-x-auto w-full sm:w-auto scrollbar-none">
+                {/* ⚠️ RÓTULOS CURTOS — é o que faz as quatro caberem numa linha.
+                    A decisão anterior (quebrar em duas linhas em vez de rolar
+                    de lado) estava certa no diagnóstico e continua valendo como
+                    rede: com "Disponíveis / Todas / Em Andamento / Concluídas" as
+                    abas pediam 418px e o cartão tem 312px, então rolagem lateral
+                    escondia duas abas sem avisar.
+                    Só que quebrar em duas linhas também custava caro: medido em
+                    21/12/2026, a segunda linha nascia em y=714 numa tela de 812,
+                    encostando na barra de baixo, e as quatro viravam o que
+                    parecem dois controles separados.
+                    ⚠️ SÓ ENCURTAR OS RÓTULOS NÃO BASTOU — medi: com "Novos /
+                    Todas / Em rota / Feitas" ainda eram 294px num espaço de
+                    269px, e quebrava 3+1. Pior: o contador de pedidos novos
+                    (o balate vermelho) só aparece quando HÁ trabalho, ou seja
+                    exatamente quando a tela importa, e somava mais ~28px.
+                    Contar pixel de rótulo é briga perdida: um nome maior, uma
+                    fonte do sistema diferente e volta tudo.
+                    Agora são quatro células IGUAIS (`grid-cols-4`) no celular:
+                    cabem por construção, com rótulo ou sem. No desktop (`sm:`)
+                    voltam a ser flex ao lado do título, onde sobra largura. */}
+                <div className="grid grid-cols-4 gap-1 sm:flex sm:gap-1 bg-gray-100 p-1 rounded-lg w-full sm:w-auto">
                   <Button
                     size="sm"
                     variant={activeFilter === 'available' ? 'default' : 'ghost'}
                     onClick={() => handleFilterClick('available')}
-                    className="whitespace-nowrap"
+                    className="w-full px-1 text-xs sm:w-auto sm:px-3 sm:text-sm whitespace-nowrap"
                   >
-                    <Package className="w-4 h-4 mr-1" /> Disponíveis
+                    <Package className="w-4 h-4 mr-0.5 sm:mr-1 shrink-0" /> Novos
                     {availableOrders.length > 0 && (
-                      <span className="ml-2 bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">{availableOrders.length}</span>
+                      <span className="ml-1 sm:ml-2 bg-red-500 text-white text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded-full tabular-nums">{availableOrders.length}</span>
                     )}
                   </Button>
-                  <Button size="sm" variant={activeFilter === 'all' ? 'default' : 'ghost'} onClick={() => handleFilterClick('all')}>
+                  <Button size="sm" variant={activeFilter === 'all' ? 'default' : 'ghost'} onClick={() => handleFilterClick('all')} className="w-full px-1 text-xs sm:w-auto sm:px-3 sm:text-sm">
                     Todas
                   </Button>
-                  <Button size="sm" variant={activeFilter === 'ongoing' ? 'default' : 'ghost'} onClick={() => handleFilterClick('ongoing')}>
-                    Em Andamento
+                  <Button size="sm" variant={activeFilter === 'ongoing' ? 'default' : 'ghost'} onClick={() => handleFilterClick('ongoing')} className="w-full px-1 text-xs sm:w-auto sm:px-3 sm:text-sm">
+                    Em rota
                   </Button>
-                  <Button size="sm" variant={activeFilter === 'delivered' ? 'default' : 'ghost'} onClick={() => handleFilterClick('delivered')}>
-                    Concluídas
+                  <Button size="sm" variant={activeFilter === 'delivered' ? 'default' : 'ghost'} onClick={() => handleFilterClick('delivered')} className="w-full px-1 text-xs sm:w-auto sm:px-3 sm:text-sm">
+                    Feitas
                   </Button>
                 </div>
               </div>
             </CardHeader>
 
-            <CardContent className="pt-4 overflow-y-auto" style={{ maxHeight: '420px' }}>
+            {/* ⚠️ A ROLAGEM PRÓPRIA DA LISTA SÓ VALE NO DESKTOP (`sm:`).
+                No celular ela era um TERCEIRO nível de rolagem, dentro do
+                <main> da página — lista rolando dentro de página rolando é o
+                gesto que não se sabe quem vai atender.
+                E os 420px do style inline nem valiam: a classe era
+                `pt-4 overflow-y-auto`, sem nenhuma `max-h-`, então o
+                `.overflow-y-auto:not([class*="max-h-"]) { max-height: ... }`
+                do app.css (que é !important) ganhava do inline e dava 692px.
+                Agora a altura é CLASSE (`sm:max-h-[420px]`), que o :not()
+                enxerga, e no celular a lista simplesmente flui com a página. */}
+            <CardContent className="pt-4 sm:overflow-y-auto sm:max-h-[420px]">
               {isFiltering ? (
                 <div className="flex justify-center items-center h-full">
                   <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -1011,7 +1030,7 @@ export function MyDeliveriesPage() {
             </CardContent>
           </Card>
         </div>
-      </main>
+      </div>
 
       {isModalOpen && (
         <DeliveryDetailModal

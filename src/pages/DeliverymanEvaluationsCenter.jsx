@@ -15,8 +15,8 @@ const ReviewReceivedCard = ({ review }) => (
   <div className="bg-white p-4 rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
     <div className="flex items-start justify-between mb-2">
       <div className="flex items-center gap-3">
-        <div className="bg-blue-100 p-2 rounded-full">
-          <User className="h-4 w-4 text-blue-600" />
+        <div className="bg-gray-100 p-2 rounded-full">
+          <User className="h-4 w-4 text-gray-500" />
         </div>
         <div>
           <p className="text-sm font-semibold text-gray-800">{review.reviewer_name || 'Cliente Anônimo'}</p>
@@ -61,7 +61,7 @@ export default function DeliverymanEvaluationsCenter() {
   if (loadingProfile) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-orange-500"></div>
       </div>
     );
   }
@@ -77,7 +77,18 @@ export default function DeliverymanEvaluationsCenter() {
 
         {/* Seção 1: Como você foi avaliado */}
         <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-          <div className="bg-gradient-to-r from-blue-500 to-indigo-600 p-4 sm:p-6">
+          {/* ⚠️ 21/12/2026 — ESTA TELA NÃO TINHA UMA ÚNICA COR DA MARCA.
+              Contado no arquivo: 0 ocorrências de laranja, contra 4 azuis, 4
+              verdes e 3 roxos. Os dois cabeçalhos eram gradientes
+              azul→índigo e verde→esmeralda; nenhuma das duas cores dizia nada,
+              e o entregador saltava do laranja do app pra uma tela que parecia
+              de outro produto.
+              Agora o laranja fica no cabeçalho do DESEMPENHO (o assunto da
+              tela) e o segundo card vai de neutro escuro — continua distinto
+              do primeiro sem disputar atenção com ele.
+              As estrelas amarelas e os vermelhos de erro FICAM: aqueles têm
+              significado, não são decoração. */}
+          <div className="bg-gradient-to-r from-orange-500 to-orange-600 p-4 sm:p-6">
             <div className="flex items-center gap-3">
               <Award className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
               <h2 className="text-xl sm:text-2xl font-bold text-white">Seu Desempenho</h2>
@@ -101,11 +112,11 @@ export default function DeliverymanEvaluationsCenter() {
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4 text-center mb-6">
                   <div>
-                    <p className="text-4xl font-bold text-indigo-600">{Number(receivedReviews.average_rating || 0).toFixed(1)}</p>
+                    <p className="text-4xl font-bold text-orange-600 tabular-nums">{Number(receivedReviews.average_rating || 0).toFixed(1)}</p>
                     <p className="text-sm text-gray-500">Média Geral</p>
                   </div>
                   <div>
-                    <p className="text-4xl font-bold text-indigo-600">{receivedReviews.total_reviews || 0}</p>
+                    <p className="text-4xl font-bold text-gray-900 tabular-nums">{receivedReviews.total_reviews || 0}</p>
                     <p className="text-sm text-gray-500">Total de Avaliações</p>
                   </div>
                 </div>
@@ -123,7 +134,7 @@ export default function DeliverymanEvaluationsCenter() {
 
         {/* Seção 2: Avalie seus clientes */}
         <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-          <div className="bg-gradient-to-r from-green-500 to-emerald-600 p-4 sm:p-6">
+          <div className="bg-gradient-to-r from-slate-700 to-slate-800 p-4 sm:p-6">
             <div className="flex items-center gap-3">
               <MessageSquare className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
               <h2 className="text-xl sm:text-2xl font-bold text-white">Avaliações Pendentes</h2>
@@ -150,8 +161,11 @@ export default function DeliverymanEvaluationsCenter() {
                         onClick={() => setHighlightOrderId(highlightOrderId === order.id ? null : order.id)}
                         className={`min-h-[44px] px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 shrink-0 ${
                           highlightOrderId === order.id
-                            ? "bg-red-500 hover:bg-red-600 text-white"
-                            : "bg-emerald-500 hover:bg-emerald-600 text-white shadow-md"
+                            // Fechar é só recolher o painel: não apaga nem
+                            // desfaz nada, então não merece vermelho — vermelho
+                            // gasto em ação inofensiva some quando for preciso.
+                            ? "bg-gray-200 hover:bg-gray-300 text-gray-700"
+                            : "bg-orange-500 hover:bg-orange-600 text-white shadow-md"
                         }`}
                       >
                         {highlightOrderId === order.id ? 'Fechar' : 'Avaliar'}

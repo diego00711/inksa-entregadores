@@ -79,7 +79,20 @@ export default function WakingUpScreen({ onReady }) {
   return (
     <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white">
       <div className="text-center max-w-xs px-6">
-        <div className="text-6xl mb-4 animate-bounce select-none">☕</div>
+        {/* ⚠️ 21/12/2026 — AQUI TINHA UMA XÍCARA DE CAFÉ (☕) QUICANDO.
+            Era a PRIMEIRA coisa que o entregador via ao abrir o app, e a única
+            tela do produto sem nada da marca. Num app de moto, café diz
+            "senta e espera" — o oposto do momento: ele abre o app justamente
+            pra começar a rodar.
+            A marca colorida (e não a branca) porque o fundo aqui é branco;
+            a branca é a da barra laranja. Ver [[inksa-marca-cor-e-logo]].
+            `animate-pulse` no lugar de `animate-bounce`: espera calma, não
+            agitação — a barra embaixo já mostra que algo acontece. */}
+        <img
+          src="/inksa-marca.png"
+          alt="Inksa"
+          className="h-16 w-auto mx-auto mb-5 animate-pulse select-none"
+        />
         <h2 className="text-xl font-semibold text-gray-800 mb-2">Carregando...</h2>
         <p className="text-gray-500 text-sm mb-6">
           {slow ? 'Iniciando o servidor, só um instante...' : 'Só um momento.'}

@@ -743,7 +743,20 @@ function ClubHeroCard({ status, points, unit = 'entrega' }) {
       ) : (
         <p className="text-white/90 text-sm font-semibold">Nível máximo do Clube atingido! 🎉</p>
       )}
-      {status?.motivation && <p className="text-white/90 text-sm font-semibold mt-2">{status.motivation}</p>}
+      {/* ⚠️ 21/12/2026 — `status.motivation` NÃO ENTRA MAIS AQUI: era a MESMA
+          FRASE DUAS VEZES, uma embaixo da outra. A tela mostrava:
+              "Faltam 10 entregas para Prata 🥈"          (a linha acima, nossa)
+              "Faltam 10 entregas para você ser Prata! 🥈"  (esta, do backend)
+          O backend monta a frase em club_routes.py (~l.225) e o front monta a
+          dele logo acima — nenhum dos dois sabia do outro.
+          Ficou a de cima porque é a que pertence à barra de progresso (vem
+          colada nela, com o número em negrito) e porque já usa o mesmo
+          `unit`/`plural` do resto do card, então diz "entregas" pro entregador
+          e "vendas" pro parceiro sem precisar de duas frases.
+          O caso de nível máximo também já tem ramo próprio acima, então nada
+          se perde ao não renderizar `motivation`.
+          ⚠️ O campo CONTINUA vindo da API — não mexi no backend, que serve
+          outros clientes. O que saiu foi a duplicata na tela. */}
       <div className="mt-4 pt-4 border-t border-white/25 flex items-center gap-2">
         <Star className="w-5 h-5 fill-white text-white shrink-0" />
         <span className="text-lg font-black tabular-nums">{totalPoints.toLocaleString('pt-BR')}</span>
