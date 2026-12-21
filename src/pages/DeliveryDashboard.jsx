@@ -399,29 +399,71 @@ export default function ModernDeliveryDashboard() {
       {/* Top progress bar */}
       {backgroundLoading && <div className="h-1 w-full bg-gradient-to-r from-orange-400 to-red-400 animate-pulse fixed top-0 z-50" />}
 
-      {/* ── Header ──────────────────────────────────────────────────────────── */}
-      <div className="bg-white/70 backdrop-blur-md border-b border-gray-200/50 sticky top-0 z-40">
-        <div className="p-4 sm:p-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-between sm:items-center">
-            <div>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent break-words">
-                Olá, {profile?.first_name || 'Entregador'}! 👋
-              </h1>
-              <div className="flex items-center flex-wrap gap-2 mt-1">
-                <p className="text-gray-600 flex items-center gap-1.5 text-xs sm:text-sm">
-                  <Calendar className="h-3 w-3 sm:h-4 sm:w-4" />
-                  {new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
-                </p>
-                {lastUpdated && (
-                  <div className="flex items-center gap-1.5 text-xs text-gray-400">
-                    <Activity className={`h-3 w-3 ${backgroundLoading ? 'animate-pulse' : ''}`} />
-                    {lastUpdated.toLocaleTimeString('pt-BR')}
-                  </div>
-                )}
-              </div>
-            </div>
+      {/* ── SAUDAÇÃO — rola embora de propósito ──────────────────────────────
+          Ela NÃO gruda mais. Antes a faixa inteira era `sticky top-0 z-40` com
+          `bg-white/70`, e isso dava três defeitos de uma vez (medidos no app em
+          21/12/2026, tela de 375x812):
 
-            <div className="flex gap-2 items-center flex-wrap">
+          1. 🔴 O CONTEÚDO ROLAVA POR BAIXO E APARECIA ATRAVÉS. `bg-white/70` é
+             branco a 70%: dava pra LER o card "Sua semana" por trás do nome do
+             entregador. O `backdrop-blur-md` estava aplicado (blur 12px) e
+             mesmo assim não escondia — blur não é opacidade. Foi o que o Diego
+             viu e descreveu como "o feed rola por baixo, esteticamente feio".
+          2. 🔴 PASSAVA POR CIMA DO CABEÇALHO DO APP. z-40 aqui contra z-30 da
+             barra laranja do DeliveryPortalLayout, ambos em `top-0`: ao rolar,
+             esta faixa subia e cobria a barra. Ver [[inksa-classe-fantasma-e-empate-z]].
+          3. 🔴 COMIA 25% DA TELA. 64px de barra laranja + 137px desta = 201px
+             de 812 travados, no aparelho que ele usa na rua.
+
+          O nome e a data não precisam grudar: ele sabe quem é e que dia é. O
+          que precisa estar sempre à mão é o botão ONLINE/OFFLINE — e só ele
+          ficou fixo, no bloco abaixo. */}
+      <div className="px-4 pt-4 pb-3 sm:px-6">
+        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 break-words">
+          Olá, {profile?.first_name || 'Entregador'}! 👋
+        </h1>
+        <div className="flex items-center flex-wrap gap-2 mt-1">
+          <p className="text-gray-500 flex items-center gap-1.5 text-xs sm:text-sm">
+            <Calendar className="h-3 w-3 sm:h-4 sm:w-4" />
+            {new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
+          </p>
+          {lastUpdated && (
+            <div className="flex items-center gap-1.5 text-xs text-gray-400">
+              <Activity className={`h-3 w-3 ${backgroundLoading ? 'animate-pulse' : ''}`} />
+              {lastUpdated.toLocaleTimeString('pt-BR')}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── BARRA DE CONTROLE — esta sim gruda ───────────────────────────────
+          `bg-white` OPACO (nada atravessa) e `z-20` para SEMPRE perder da barra
+          laranja (z-30) em vez de cobri-la.
+
+          ⚠️ `top-0`, e não `top-16` como tentei primeiro: NESTE APP A PÁGINA
+          NÃO ROLA. Medido em 21/12/2026 — `window.scrollY` fica 0 o tempo todo;
+          quem rola é o `<main>` do DeliveryPortalLayout, que tem `overflow-y:
+          auto`. Um `sticky` se ancora no ANTEPASSADO QUE ROLA, não na janela,
+          e esse `<main>` já começa abaixo da barra laranja. Com `top-16` a
+          barra parava 64px baixo demais e ficava boiando no meio do conteúdo,
+          com um vão mostrando o card de trás.
+          Então o 0 aqui não é "no topo da tela": é "no topo da área que rola".
+
+          ⚠️ E É `-top-4`, NÃO `top-0`: esse `<main>` tem `padding-top: 16px`, e
+          o sticky ancora DEPOIS do padding. Com `top-0` sobrava um filete de
+          16px entre a barra laranja e esta — e dava pra ver o card preto dos
+          ganhos passando por ele (medido: `elementFromPoint` no vão devolvia a
+          `<section>` do painel). Margem negativa NÃO resolve: testei, não muda
+          onde o sticky para. Ancorar 16px acima resolve, e o `pt-[1.625rem]` do
+          miolo (0.625rem do py-2.5 + 1rem) devolve o espaço pra dentro, pra
+          nada ficar cortado. Conferido: vão 0, nada visível, botão intacto. */}
+      <div className="sticky -top-4 z-20 bg-white border-b border-gray-200 shadow-sm">
+        <div className="px-4 pt-[1.625rem] pb-2.5 sm:px-6">
+          {/* O ONLINE/OFFLINE cresce (`flex-1` nele) e o resto fica fixo.
+              Antes era `justify-end` e sobrava um vazio à esquerda da tela
+              inteira. Este é o botão que ele aperta de capacete, às vezes de
+              luva: alvo grande não é enfeite, é acerto no primeiro toque. */}
+          <div className="flex gap-2 items-center flex-wrap">
               {/* PEDIDOS DISPONÍVEIS — BOTÃO, não enfeite.
                   Isto era uma <div>. Tinha borda, cantos arredondados, ícone e
                   um contador pulsando: tudo que faz uma coisa PARECER botão. E
@@ -456,7 +498,7 @@ export default function ModernDeliveryDashboard() {
               {/* ONLINE/OFFLINE big toggle */}
               <button
                 onClick={toggleAvailability}
-                className={`px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-white font-black text-sm flex items-center gap-2 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 min-h-[44px] ${
+                className={`flex-1 justify-center px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-white font-black text-sm flex items-center gap-2 transition-all duration-300 shadow-lg hover:shadow-xl min-h-[48px] ${
                   isAvailable
                     ? 'bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700'
                     : 'bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700'
@@ -469,7 +511,6 @@ export default function ModernDeliveryDashboard() {
                   <><WifiOff className="h-4 w-4 sm:h-5 sm:w-5" /> OFFLINE</>
                 )}
               </button>
-            </div>
           </div>
         </div>
       </div>

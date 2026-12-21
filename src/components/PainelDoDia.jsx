@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp, Clock, Route, Star, Wallet, Truck } from 'lucide-react';
+import { TrendingUp, Route, Star, Wallet, Truck } from 'lucide-react';
 import { numeroBR } from '../utils/dinheiro';
 
 /**
@@ -140,7 +140,9 @@ export default function PainelDoDia({
   ganhosHoje = 0,
   meta = 0,
   entregasHoje = 0,
-  minutosOnline = 0,
+  // ⚠️ minutosOnline saiu da tela (ver comentário nas três medidas): a coluna
+  // que o alimentava nunca foi escrita. Prop mantida pra não quebrar quem passa.
+  minutosOnline = 0, // eslint-disable-line no-unused-vars
   distanciaHoje = 0,
   avaliacao = 0,
   totalEntregas = 0,
@@ -150,8 +152,6 @@ export default function PainelDoDia({
   const pct = meta > 0 ? Math.min((ganhosHoje / meta) * 100, 100) : 0;
   const bateu = meta > 0 && ganhosHoje >= meta;
   const falta = Math.max(meta - ganhosHoje, 0);
-  const horas = Math.floor(minutosOnline / 60);
-  const mins = minutosOnline % 60;
 
   return (
     <div className="mb-6 space-y-4">
@@ -190,15 +190,38 @@ export default function PainelDoDia({
             </div>
           )}
 
-          {/* Três medidas do dia. Distância entra aqui: o backend já calculava
-              e nenhuma tela mostrava. */}
+          {/* ── TRÊS MEDIDAS, E AS TRÊS VERDADEIRAS ──────────────────────────
+              ⚠️ 21/12/2026 — o comentário que estava aqui dizia que "o backend
+              já calculava e nenhuma tela mostrava". Era FALSO: o backend LIA
+              `delivery_profiles.distance_today`, uma coluna que nenhuma linha
+              do projeto jamais escreveu. O mesmo valia pra `online_minutes_today`.
+              Os dois mostravam zero desde sempre, pros 8 entregadores.
+              O Diego usou o app e desconfiou sozinho: "tem km rodado e eu acho
+              que não puxa". Estava certo. Comentário não é prova.
+
+              O QUE MUDOU:
+              · "Rodou" passou a vir de `orders.delivery_distance_km` somada no
+                dia (ver delivery_stats_earnings.py). Virou número de verdade.
+              · "Online" SAIU. Reconstruí-lo exige histórico de sessão que não
+                existe — `last_heartbeat` guarda só o último sinal, não acumula.
+                Um zero permanente não é informação: é ruído que mente, e numa
+                tela de 375px ocupa o lugar de algo útil. Volta quando houver
+                onde gravar o tempo.
+              · No lugar entrou R$/ENTREGA, que já dá pra calcular com o que
+                chega aqui, e é o número que responde "compensou?". */}
           <div className="mt-5 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
             <Medida icone={Truck} rotulo="Entregas" valor={entregasHoje} />
-            <Medida icone={Clock} rotulo="Online" valor={`${horas}h ${String(mins).padStart(2, '0')}`} />
             <Medida
               icone={Route}
               rotulo="Rodou"
               valor={`${Number(distanciaHoje || 0).toFixed(1).replace('.', ',')} km`}
+            />
+            <Medida
+              icone={TrendingUp}
+              rotulo="Média"
+              valor={entregasHoje > 0
+                ? `R$ ${numeroBR(ganhosHoje / entregasHoje)}`
+                : '—'}
             />
           </div>
         </div>
