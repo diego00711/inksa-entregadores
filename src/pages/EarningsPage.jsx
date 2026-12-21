@@ -21,6 +21,31 @@ import { mensagemDeErro } from '../utils/mensagemDeErro.js';
 
 const EARNINGS_CACHE_KEY = 'delivery:ganhos';
 
+/**
+ * Converte "YYYY-MM-DD" num Date à MEIA-NOITE LOCAL.
+ *
+ * ⚠️ 21/12/2026 — ISTO ERA UM BUG DE DINHEIRO, NÃO DE ESTILO.
+ * `new Date('2026-12-01')` NÃO devolve 1º de dezembro aqui. A string só com
+ * data é lida como meia-noite **UTC**, e em São Paulo (UTC-3) isso é
+ * **30/11 às 21h**. Medido no app: o entregador escolhia 01/12, o próprio
+ * campo voltava pra 30/11, e era 30/11 que ia pra API — um dia a menos de
+ * ganhos, sem aviso nenhum.
+ *
+ * O mesmo acontecia no rótulo "Período:": o filtro dizia 15/12–21/12 e o
+ * card embaixo dizia 14/12–20/12. Dois dias diferentes na mesma tela, sobre
+ * o mesmo dinheiro — do tipo que vira reclamação de pagamento faltando.
+ *
+ * Passando ano/mês/dia separados, o Date nasce no fuso de quem olha, que é o
+ * único que importa aqui: o entregador trabalha em dias locais, não em UTC.
+ * Ver [[inksa-timestamp-sem-fuso]].
+ */
+const dataLocal = (ymd) => {
+    if (!ymd) return null;
+    const [ano, mes, dia] = String(ymd).slice(0, 10).split('-').map(Number);
+    if (!ano || !mes || !dia) return null;
+    return new Date(ano, mes - 1, dia);
+};
+
 // Se você usa o componente DatePicker de Shadcn/ui (ou similar)
 // import { DatePicker } from '@/components/ui/date-picker'; // Ajuste o caminho se necessário
 // Se não, você precisará de um input de data HTML simples ou outra biblioteca.
@@ -180,14 +205,14 @@ export function EarningsPage() {
                     <input
                         type="date"
                         value={format(startDate, 'yyyy-MM-dd')}
-                        onChange={(e) => setStartDate(new Date(e.target.value))}
+                        onChange={(e) => { const d = dataLocal(e.target.value); if (d) setStartDate(d); }}
                         className="p-2 border border-gray-300 rounded-md text-base flex-1 min-w-0"
                     />
                     <span>até</span>
                     <input
                         type="date"
                         value={format(endDate, 'yyyy-MM-dd')}
-                        onChange={(e) => setEndDate(new Date(e.target.value))}
+                        onChange={(e) => { const d = dataLocal(e.target.value); if (d) setEndDate(d); }}
                         className="p-2 border border-gray-300 rounded-md text-base flex-1 min-w-0"
                     />
                 </div>
@@ -198,31 +223,38 @@ export function EarningsPage() {
                 <Card className="shadow-lg">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium text-gray-600">Total de Ganhos</CardTitle>
-                        <DollarSign className="h-5 w-5 text-green-500" />
+                        {/* ⚠️ 21/12/2026 — os três cartões eram verde, azul e roxo.
+                            Nenhuma dessas cores significava nada: não é escala de
+                            bom/ruim, são três números neutros. Três cores fortes
+                            disputando atenção fazem o olho não pousar em nenhuma, e
+                            a marca (#F97316) sumia da própria tela de ganhos.
+                            Agora o dinheiro leva o laranja e os outros dois ficam
+                            neutros — a cor forte se gasta num lugar só. */}
+                        <DollarSign className="h-5 w-5 text-orange-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-3xl font-bold text-green-700">{brl(earningsData.totalEarningsPeriod)}</div>
+                        <div className="text-3xl font-bold text-orange-600 tabular-nums">{brl(earningsData.totalEarningsPeriod)}</div>
                         <p className="text-xs text-gray-500">
-                            Período: {earningsData.periodStartDate ? format(new Date(earningsData.periodStartDate), 'dd/MM/yyyy') : format(startDate, 'dd/MM/yyyy')} - {earningsData.periodEndDate ? format(new Date(earningsData.periodEndDate), 'dd/MM/yyyy') : format(endDate, 'dd/MM/yyyy')}
+                            Período: {format(dataLocal(earningsData.periodStartDate) || startDate, 'dd/MM/yyyy')} - {format(dataLocal(earningsData.periodEndDate) || endDate, 'dd/MM/yyyy')}
                         </p>
                     </CardContent>
                 </Card>
                 <Card className="shadow-lg">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium text-gray-600">Total de Entregas</CardTitle>
-                        <Truck className="h-5 w-5 text-blue-500" />
+                        <Truck className="h-5 w-5 text-gray-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-3xl font-bold text-blue-700">{earningsData.totalDeliveriesPeriod}</div>
+                        <div className="text-3xl font-bold text-gray-900 tabular-nums">{earningsData.totalDeliveriesPeriod}</div>
                     </CardContent>
                 </Card>
                 <Card className="shadow-lg">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium text-gray-600">Média por Entrega</CardTitle>
-                        <DollarSign className="h-5 w-5 text-purple-500" />
+                        <DollarSign className="h-5 w-5 text-gray-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-3xl font-bold text-purple-700">
+                        <div className="text-3xl font-bold text-gray-900 tabular-nums">
                             {brl(earningsData.totalDeliveriesPeriod > 0 ? (earningsData.totalEarningsPeriod / earningsData.totalDeliveriesPeriod) : 0)}
                         </div>
                     </CardContent>

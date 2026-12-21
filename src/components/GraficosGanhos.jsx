@@ -22,6 +22,7 @@ import {
 } from 'recharts';
 import { format } from 'date-fns';
 import { Card, CardTitle } from '@/components/ui/card';
+import { TrendingUp } from 'lucide-react';
 import { ALTURA_GRAFICO as ALTURA } from './EsqueletoGraficos';
 import { brl, brlSemCentavos } from '../utils/dinheiro';
 
@@ -42,6 +43,32 @@ const dia = (tick) => {
 
 export default function GraficosGanhos({ dados }) {
   const lista = Array.isArray(dados) ? dados : [];
+
+  // ⚠️ 21/12/2026 — SEM DADO, NÃO SE DESENHA GRÁFICO.
+  // Antes os dois quadros vinham completos mesmo com zero entregas no
+  // período: eixo, grade e uma escala INVENTADA de R$ 0 a R$ 4 (o recharts
+  // chuta um domínio quando todos os valores são zero). Quem batia o olho
+  // via movimento perto de R$ 4 e precisava ler a escala pra descobrir que
+  // não tinha nada. Eram ~700px de tela pra dizer "zero".
+  // Grade vazia não é neutra: ela sugere um dado que não existe.
+  const temDado = lista.some(
+    (d) => Number(d?.total_earned_daily) > 0 || Number(d?.total_deliveries_daily) > 0
+  );
+
+  if (!temDado) {
+    return (
+      <Card className="shadow-sm p-6 lg:col-span-2">
+        <div className="flex flex-col items-center text-center gap-1 py-2">
+          <TrendingUp className="h-8 w-8 text-gray-300" strokeWidth={1.5} />
+          <p className="text-gray-700 font-medium mt-1">Sem entregas neste período</p>
+          <p className="text-gray-500 text-sm">
+            O gráfico aparece assim que você concluir a primeira.
+          </p>
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <>
       <Card className="shadow-lg p-4">
@@ -56,7 +83,9 @@ export default function GraficosGanhos({ dados }) {
             <YAxis tickFormatter={(tick) => brlSemCentavos(tick)} />
             <Tooltip formatter={(value) => [brl(value), 'Ganhos']} />
             <Legend />
-            <Line type="monotone" dataKey="total_earned_daily" stroke="#16a34a"
+            {/* Laranja da marca (#F97316): o dinheiro é o assunto da tela, e
+                é onde a cor forte deve ser gasta. Era verde, sem significado. */}
+            <Line type="monotone" dataKey="total_earned_daily" stroke="#F97316"
                   strokeWidth={2.5} activeDot={{ r: 8 }} name="Ganhos" />
           </LineChart>
         </ResponsiveContainer>
@@ -71,7 +100,9 @@ export default function GraficosGanhos({ dados }) {
             <YAxis />
             <Tooltip formatter={(value) => [value, 'Entregas']} />
             <Legend />
-            <Bar dataKey="total_deliveries_daily" fill="#2563eb"
+            {/* Contagem em neutro escuro de propósito: ela acompanha o
+                dinheiro, não disputa com ele. Era azul. */}
+            <Bar dataKey="total_deliveries_daily" fill="#475569"
                  radius={[4, 4, 0, 0]} name="Entregas" />
           </BarChart>
         </ResponsiveContainer>
