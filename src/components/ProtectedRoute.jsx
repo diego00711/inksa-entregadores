@@ -16,7 +16,15 @@ export default function ProtectedRoute({ children }) {
   if (profileLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-100">
-        <p className="text-lg font-medium text-gray-600">A verificar autenticação...</p>
+        {/* ⚠️ "A verificar" é português de PORTUGAL (gerundismo com infinitivo).
+            No Brasil se diz "Verificando". Soa estrangeiro justo na primeira
+            tela que o entregador vê depois de abrir o app.
+            ⚠️ O app do PARCEIRO ainda tem dois irmãos deste, não tocados aqui
+            porque são outro repositório e outro deploy:
+              inksa-restaurantes/src/components/MenuItemModal.jsx:104  "A carregar imagem..."
+              inksa-restaurantes/src/pages/SettingsPage.jsx:695        "A guardar..." / "Guardar Alterações"
+            ("Guardar" também é de Portugal — aqui é "Salvar".) */}
+        <p className="text-lg font-medium text-gray-600">Verificando autenticação...</p>
       </div>
     );
   }
