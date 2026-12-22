@@ -87,7 +87,11 @@ export function DeliveryDetailModal({
   // O que o ENTREGADOR de fato recebe (frete menos a taxa da plataforma). A
   // "Taxa de Entrega" acima é a linha do pedido do cliente (subtotal+frete=total);
   // esta é a que o entregador ganha, pra não confundir o frete cheio com o ganho.
-  const _net = toNumber(order.valor_repassado_entregador);
+  // Mesma regra do cartao: numa OFERTA vale o `ganho_estimado`, que ja conta a
+  // distancia ate a loja e o reforco por recusa. Fora da oferta ele nao vem, e
+  // cai no valor gravado.
+  const _oferta = toNumber(order.ganho_estimado);
+  const _net = _oferta > 0 ? _oferta : toNumber(order.valor_repassado_entregador);
   const earn = _net > 0 ? _net : deliveryFee;
 
   // aceitar e já buscar o código

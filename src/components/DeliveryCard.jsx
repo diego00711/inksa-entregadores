@@ -26,7 +26,15 @@ export function DeliveryCard({ delivery, onClick, isAvailable = false }) {
   // O entregador vê o LÍQUIDO (o que cai pra ele, já sem a taxa da plataforma),
   // não o frete cheio — senão parece que ganha mais do que ganha. Só cai pro
   // frete bruto se, por algum motivo, o líquido não tiver sido calculado.
-  const _net = Number(delivery.valor_repassado_entregador);
+  //
+  // ⚠️ `ganho_estimado` vem SO na lista de ofertas, e e calculado pra ESTE
+  // entregador: ja traz a coleta pela distancia ate a loja e o reforco de
+  // quem recusou antes. O `valor_repassado_entregador` foi gravado na criacao
+  // do pedido, quando ninguem sabia quem ia pegar — mostrar ele numa oferta
+  // reforcada esconderia o aumento, e a corrida morreria pelo mesmo motivo de
+  // sempre, agora com a plataforma pagando mais sem ninguem ver.
+  const _oferta = Number(delivery.ganho_estimado);
+  const _net = _oferta > 0 ? _oferta : Number(delivery.valor_repassado_entregador);
   const deliveryFee = brl(_net > 0 ? _net : delivery.delivery_fee);
   const totalAmount = brl(delivery.total_amount);
   const restaurantName = delivery.restaurant_name || 'Restaurante não informado';
