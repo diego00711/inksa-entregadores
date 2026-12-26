@@ -4,20 +4,21 @@
 // Ao concluir/pular: localStorage.setItem('inksa_onboarding_done', 'true')
 
 import React, { useState } from 'react';
+import { Scooter, Dinheiro, Trofeu } from './IlustracaoOnboarding';
 
 const SLIDES = [
   {
-    emoji: '🛵',
+    Arte: Scooter,
     title: 'Entregas no seu ritmo',
     desc: 'Aceite entregas quando e onde quiser',
   },
   {
-    emoji: '💰',
+    Arte: Dinheiro,
     title: 'Ganhos transparentes',
     desc: 'Acompanhe seus ganhos em tempo real',
   },
   {
-    emoji: '🏆',
+    Arte: Trofeu,
     title: 'Suba no ranking',
     desc: 'Quanto mais entregas, maiores os benefícios',
   },
@@ -86,9 +87,7 @@ export default function OnboardingSlides({ onComplete }) {
           visible ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <span className="text-8xl mb-8 select-none" role="img" aria-label={slide.title}>
-          {slide.emoji}
-        </span>
+        <div className="mb-8 flex justify-center"><slide.Arte /></div>
         <h2 className="text-2xl font-bold text-orange-500 text-center mb-4">
           {slide.title}
         </h2>
@@ -102,8 +101,11 @@ export default function OnboardingSlides({ onComplete }) {
         {SLIDES.map((_, i) => (
           <span
             key={i}
-            className={`w-2.5 h-2.5 rounded-full transition-colors duration-300 ${
-              i === current ? 'bg-orange-500' : 'bg-gray-300'
+            /* A bolinha ativa vira pilula, como ja era no Cliente e no
+               Parceiro. Antes os tres marcavam a posicao de jeitos
+               diferentes na mesma tela. */
+            className={`h-2.5 rounded-full transition-all duration-300 ${
+              i === current ? 'w-6 bg-orange-500' : 'w-2.5 bg-gray-300'
             }`}
           />
         ))}

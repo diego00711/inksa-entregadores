@@ -47,11 +47,11 @@ export function LoginPage() {
 
   // O JSX do formulário continua o mesmo.
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-      <Card className="w-full max-w-sm shadow-xl rounded-lg border-none">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <Card className="w-full max-w-sm shadow-xl rounded-2xl border-none">
         <CardHeader className="text-center space-y-2 pt-6 pb-2">
           <div className="flex justify-center mb-2">
-            <img src="/inksa-marca.png" alt="Inksa Logo" className="h-20 w-auto" />
+            <img src="/inksa-marca.png" alt="Inksa Logo" className="h-16 w-auto" />
           </div>
           <div>
             <CardTitle className="text-2xl font-bold text-gray-800">Acesse sua Conta</CardTitle>
@@ -99,7 +99,7 @@ export function LoginPage() {
             )}
             <Button
               type="submit"
-              className="w-full min-h-[44px] text-base font-semibold bg-orange-500 hover:bg-orange-600 text-white rounded-md transition-colors"
+              className="w-full min-h-[44px] text-base font-semibold bg-orange-500 hover:bg-orange-600 text-white rounded-xl transition-colors"
               disabled={loading}
             >
               {loading ? 'Entrando...' : 'Entrar'}
